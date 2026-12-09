@@ -362,7 +362,10 @@ def main() -> int:
     if missing:
         print("error: unresolved rendered anchors: " + ", ".join(missing), file=sys.stderr)
         return 1
-    print("PASS: every TOC target exists in the GitHub-rendered HTML")
+    if toc_targets:
+        print("PASS: every TOC target exists in the GitHub-rendered HTML")
+    else:
+        print("PASS: README renders without a table of contents")
     return 0
 
 

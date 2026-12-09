@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-11-04T02:51:40.074823+00:00",
-  "commit": "d72d76470236db0f6dd505435e4f960717081057",
-  "readme_sha256": "702cb1793ef6aaea89e1120dba6e8d02479d20c5d98868687f0c95a8348b2767",
+  "generated_at": "2026-12-09T23:42:46.155119+00:00",
+  "commit": "8bcce814ee8dc6a7db3a3dcb076e8a1404a657db",
+  "readme_sha256": "e642a06cafad94b2d9108f24a4dbe13d2599f7c4b2dd59a48903b7645e84912d",
   "checks": [
     {
       "name": "no placeholder content",
@@ -16,45 +16,51 @@
       "warnings": []
     },
     {
+      "name": "now-shipping block is present and current",
+      "ok": true,
+      "detail": "markers present once; block populated",
+      "warnings": []
+    },
+    {
       "name": "TOC anchors resolve",
       "ok": true,
-      "detail": "8 TOC links resolve to 8 anchors",
+      "detail": "no TOC present; 0 explicit anchors",
       "warnings": []
     },
     {
       "name": "heading hierarchy and section anchors",
       "ok": true,
-      "detail": "10 headings, one H1, every H2 anchored and in the TOC",
+      "detail": "7 headings, one H1, no TOC present",
       "warnings": []
     },
     {
       "name": "images have alt text",
       "ok": true,
-      "detail": "10 images have alt attributes",
+      "detail": "1 images have alt attributes",
       "warnings": []
     },
     {
       "name": "local assets and links exist",
       "ok": true,
-      "detail": "0 local references checked",
+      "detail": "5 local references checked",
       "warnings": []
     },
     {
       "name": "no committed secrets",
       "ok": true,
-      "detail": "49 text files scanned; no secret patterns",
+      "detail": "58 text files scanned; no secret patterns",
       "warnings": []
     },
     {
       "name": "archived SVG assets are well formed",
       "ok": true,
-      "detail": "6 SVG files parse and contain no active content",
+      "detail": "10 SVG files parse and contain no active content",
       "warnings": []
     },
     {
       "name": "external links resolve",
       "ok": true,
-      "detail": "44 external URLs checked; 9 allowed bot-blocked",
+      "detail": "31 external URLs checked; 10 allowed bot-blocked",
       "warnings": []
     },
     {
@@ -83,13 +89,6 @@
       "url": "https://dbsectrainer.github.io/enterprise-grade-checklists/",
       "status": 200,
       "final_url": "https://dbsectrainer.github.io/enterprise-grade-checklists/",
-      "ok": true,
-      "note": ""
-    },
-    {
-      "url": "https://github.com/FoundationAgents/MetaGPT/pull/1735",
-      "status": 200,
-      "final_url": "https://github.com/FoundationAgents/MetaGPT/pull/1735",
       "ok": true,
       "note": ""
     },
@@ -136,6 +135,13 @@
       "note": ""
     },
     {
+      "url": "https://github.com/dbsectrainer/dbsectrainer/blob/main/MAINTAINING.md",
+      "status": null,
+      "final_url": "https://github.com/dbsectrainer/dbsectrainer/blob/main/MAINTAINING.md",
+      "ok": true,
+      "note": "repository file exists locally; remote publish is pending"
+    },
+    {
       "url": "https://github.com/dbsectrainer/dbsectrainer/blob/main/docs/evidence/verification-report.md",
       "status": null,
       "final_url": "https://github.com/dbsectrainer/dbsectrainer/blob/main/docs/evidence/verification-report.md",
@@ -160,13 +166,6 @@
       "url": "https://github.com/dbsectrainer/integrated-cyber-risk-compliance",
       "status": 200,
       "final_url": "https://github.com/dbsectrainer/integrated-cyber-risk-compliance",
-      "ok": true,
-      "note": ""
-    },
-    {
-      "url": "https://github.com/dbsectrainer/label-check",
-      "status": 200,
-      "final_url": "https://github.com/dbsectrainer/label-check",
       "ok": true,
       "note": ""
     },
@@ -220,93 +219,9 @@
       "note": ""
     },
     {
-      "url": "https://github.com/microsoft/data-formulator/pull/90",
-      "status": 200,
-      "final_url": "https://github.com/microsoft/data-formulator/pull/90",
-      "ok": true,
-      "note": ""
-    },
-    {
       "url": "https://github.com/microsoft/generative-ai-for-beginners/pull/698",
       "status": 200,
       "final_url": "https://github.com/microsoft/generative-ai-for-beginners/pull/698",
-      "ok": true,
-      "note": ""
-    },
-    {
-      "url": "https://github.com/nccgroup/ScoutSuite/pull/1695",
-      "status": 200,
-      "final_url": "https://github.com/nccgroup/ScoutSuite/pull/1695",
-      "ok": true,
-      "note": ""
-    },
-    {
-      "url": "https://img.shields.io/badge/AWS-232F3E?style=for-the-badge&logo=amazonwebservices&logoColor=white",
-      "status": 200,
-      "final_url": "https://img.shields.io/badge/AWS-232F3E?style=for-the-badge&logo=amazonwebservices&logoColor=white",
-      "ok": true,
-      "note": ""
-    },
-    {
-      "url": "https://img.shields.io/badge/Azure-0078D4?style=for-the-badge&logo=microsoftazure&logoColor=white",
-      "status": 200,
-      "final_url": "https://img.shields.io/badge/Azure-0078D4?style=for-the-badge&logo=microsoftazure&logoColor=white",
-      "ok": true,
-      "note": ""
-    },
-    {
-      "url": "https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white",
-      "status": 200,
-      "final_url": "https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white",
-      "ok": true,
-      "note": ""
-    },
-    {
-      "url": "https://img.shields.io/badge/GCP-4285F4?style=for-the-badge&logo=googlecloud&logoColor=white",
-      "status": 200,
-      "final_url": "https://img.shields.io/badge/GCP-4285F4?style=for-the-badge&logo=googlecloud&logoColor=white",
-      "ok": true,
-      "note": ""
-    },
-    {
-      "url": "https://img.shields.io/badge/Kubernetes-326CE5?style=for-the-badge&logo=kubernetes&logoColor=white",
-      "status": 200,
-      "final_url": "https://img.shields.io/badge/Kubernetes-326CE5?style=for-the-badge&logo=kubernetes&logoColor=white",
-      "ok": true,
-      "note": ""
-    },
-    {
-      "url": "https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white",
-      "status": 200,
-      "final_url": "https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white",
-      "ok": true,
-      "note": ""
-    },
-    {
-      "url": "https://img.shields.io/badge/Terraform-844FBA?style=for-the-badge&logo=terraform&logoColor=white",
-      "status": 200,
-      "final_url": "https://img.shields.io/badge/Terraform-844FBA?style=for-the-badge&logo=terraform&logoColor=white",
-      "ok": true,
-      "note": ""
-    },
-    {
-      "url": "https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white",
-      "status": 200,
-      "final_url": "https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white",
-      "ok": true,
-      "note": ""
-    },
-    {
-      "url": "https://label-check-puce.vercel.app",
-      "status": 200,
-      "final_url": "https://label-check-puce.vercel.app",
-      "ok": true,
-      "note": ""
-    },
-    {
-      "url": "https://raw.githubusercontent.com/andreasbm/readme/master/assets/lines/rainbow.png",
-      "status": 200,
-      "final_url": "https://raw.githubusercontent.com/andreasbm/readme/master/assets/lines/rainbow.png",
       "ok": true,
       "note": ""
     },

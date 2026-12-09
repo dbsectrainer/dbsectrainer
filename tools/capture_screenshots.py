@@ -157,10 +157,11 @@ def section_boxes(page) -> dict:
         """() => {
             const article = document.querySelector('article.markdown-body');
             const articleRect = article.getBoundingClientRect();
-            const box = (id) => {
-                const anchor = document.getElementById(id);
-                const paragraph = anchor && (anchor.closest('p') || anchor);
-                const rect = paragraph.getBoundingClientRect();
+            const box = (label) => {
+                const heading = Array.from(document.querySelectorAll('article.markdown-body h2'))
+                    .find((node) => node.textContent.includes(label));
+                if (!heading) return null;
+                const rect = heading.getBoundingClientRect();
                 return { top: rect.top + window.scrollY, bottom: rect.bottom + window.scrollY };
             };
             return {
@@ -168,16 +169,16 @@ def section_boxes(page) -> dict:
                     left: articleRect.left + window.scrollX,
                     width: articleRect.width
                 },
-                selected: box('user-content-selected-work'),
-                mcp: box('user-content-mcp-servers'),
-                openSource: box('user-content-open-source')
+                flagship: box('Flagship work'),
+                mcp: box('MCP servers'),
+                openSource: box('Open source')
             };
         }"""
     )
 
 
 def crop_section(full_page: Path, boxes: dict, start: dict, end: dict, output: Path) -> bool:
-    if Image is None:
+    if Image is None or not start or not end:
         return False
     image = Image.open(full_page)
     left = max(0, int(boxes["article"]["left"]) - 8)
@@ -295,13 +296,24 @@ def main() -> int:
                 desktop.evaluate("() => window.scrollTo(0, 0)")
                 desktop.wait_for_timeout(200)
 
-                # A viewport shot after a real TOC navigation.
-                selected_link = desktop.locator(
-                    'article.markdown-body a[href="#user-content-selected-work"]'
-                ).first
-                selected_link.click()
+                # A viewport shot after navigating to a real section.
+                navigation_shot = SHOTS_DIR / "flagship-section.png"
+                if desktop_evidence["toc_clicks"]:
+                    first_target = desktop_evidence["toc"][0]["target"]
+                    desktop.locator(
+                        f'article.markdown-body a[href="#{first_target}"]'
+                    ).first.click()
+                    navigation_shot = SHOTS_DIR / "toc-navigation.png"
+                else:
+                    desktop.evaluate(
+                        """() => {
+                            const heading = Array.from(document.querySelectorAll('article.markdown-body h2'))
+                                .find((node) => node.textContent.includes('Flagship work'));
+                            if (heading) heading.scrollIntoView({ block: 'start' });
+                        }"""
+                    )
                 desktop.wait_for_timeout(500)
-                desktop.screenshot(path=SHOTS_DIR / "toc-navigation.png")
+                desktop.screenshot(path=navigation_shot)
                 desktop.evaluate("() => window.scrollTo(0, 0)")
                 desktop.wait_for_timeout(200)
 
@@ -309,9 +321,9 @@ def main() -> int:
                 crop_section(
                     SHOTS_DIR / "homepage-desktop.png",
                     boxes,
-                    boxes["selected"],
+                    boxes["flagship"],
                     boxes["mcp"],
-                    SHOTS_DIR / "selected-work.png",
+                    SHOTS_DIR / "flagship-work.png",
                 )
                 crop_section(
                     SHOTS_DIR / "homepage-desktop.png",
@@ -346,6 +358,41 @@ def main() -> int:
                 results["desktop"]["screenshot"] = "docs/evidence/screenshots/homepage-desktop.png"
                 results["desktop"]["sections"] = boxes
                 desktop_context.close()
+
+                # ----- desktop (dark) ------------------------------------------
+                dark_context = browser.new_context(
+                    viewport={"width": 1440, "height": 900},
+                    device_scale_factor=1,
+                    color_scheme="dark",
+                )
+                dark = dark_context.new_page()
+                dark_evidence = collect_page_evidence(dark)
+                attach_listeners(dark, dark_evidence)
+                dark.goto(url, wait_until="domcontentloaded", timeout=60000)
+                wait_for_render(dark)
+                dark_evidence["images"] = image_report(dark)
+                dark_evidence["broken_images"] = broken_images(dark_evidence["images"])
+                dark_evidence["axe"] = run_axe(dark)
+                dark.screenshot(path=SHOTS_DIR / "homepage-desktop-dark.png", full_page=True)
+                if dark_evidence["broken_images"]:
+                    failures.append(
+                        f"dark desktop: {len(dark_evidence['broken_images'])} images failed to load"
+                    )
+                if dark_evidence["axe"].get("serious_or_critical"):
+                    failures.append(
+                        "dark desktop: "
+                        + str(len(dark_evidence["axe"]["serious_or_critical"]))
+                        + " serious/critical accessibility violations"
+                    )
+                if dark_evidence["console_errors"]:
+                    failures.append(f"dark desktop: {len(dark_evidence['console_errors'])} console errors")
+                if dark_evidence["failed_requests"]:
+                    failures.append(f"dark desktop: {len(dark_evidence['failed_requests'])} failed requests")
+                if dark_evidence["bad_responses"]:
+                    failures.append(f"dark desktop: {len(dark_evidence['bad_responses'])} HTTP responses >= 400")
+                dark_evidence["screenshot"] = "docs/evidence/screenshots/homepage-desktop-dark.png"
+                results["desktop_dark"] = dark_evidence
+                dark_context.close()
 
                 # ----- mobile --------------------------------------------------
                 mobile_context = browser.new_context(
@@ -405,6 +452,49 @@ def main() -> int:
                 results["mobile"] = mobile_evidence
                 results["mobile"]["screenshot"] = "docs/evidence/screenshots/homepage-mobile.png"
                 mobile_context.close()
+
+                # ----- mobile (dark) -------------------------------------------
+                mobile_dark_context = browser.new_context(
+                    viewport={"width": 390, "height": 844},
+                    device_scale_factor=1,
+                    is_mobile=True,
+                    has_touch=True,
+                    color_scheme="dark",
+                )
+                mobile_dark = mobile_dark_context.new_page()
+                mobile_dark_evidence = collect_page_evidence(mobile_dark)
+                attach_listeners(mobile_dark, mobile_dark_evidence)
+                mobile_dark.goto(url, wait_until="domcontentloaded", timeout=60000)
+                wait_for_render(mobile_dark)
+                mobile_dark_evidence["images"] = image_report(mobile_dark)
+                mobile_dark_evidence["broken_images"] = broken_images(mobile_dark_evidence["images"])
+                mobile_dark_evidence["overflow_px"] = mobile_dark.evaluate(
+                    """() => {
+                        const viewport = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+                        return Math.max(
+                            document.documentElement.scrollWidth,
+                            document.body.scrollWidth
+                        ) - viewport;
+                    }"""
+                )
+                mobile_dark.screenshot(path=SHOTS_DIR / "homepage-mobile-dark.png", full_page=True)
+                if mobile_dark_evidence["broken_images"]:
+                    failures.append(
+                        f"dark mobile: {len(mobile_dark_evidence['broken_images'])} images failed to load"
+                    )
+                if mobile_dark_evidence["overflow_px"] > 1:
+                    failures.append(
+                        f"dark mobile: horizontal overflow of {mobile_dark_evidence['overflow_px']}px"
+                    )
+                if mobile_dark_evidence["console_errors"]:
+                    failures.append(f"dark mobile: {len(mobile_dark_evidence['console_errors'])} console errors")
+                if mobile_dark_evidence["failed_requests"]:
+                    failures.append(f"dark mobile: {len(mobile_dark_evidence['failed_requests'])} failed requests")
+                if mobile_dark_evidence["bad_responses"]:
+                    failures.append(f"dark mobile: {len(mobile_dark_evidence['bad_responses'])} HTTP responses >= 400")
+                mobile_dark_evidence["screenshot"] = "docs/evidence/screenshots/homepage-mobile-dark.png"
+                results["mobile_dark"] = mobile_dark_evidence
+                mobile_dark_context.close()
             finally:
                 browser.close()
     finally:
@@ -415,11 +505,16 @@ def main() -> int:
     results["failures"] = failures
     results["screenshots"] = {
         "homepage-desktop": "docs/evidence/screenshots/homepage-desktop.png",
+        "homepage-desktop-dark": "docs/evidence/screenshots/homepage-desktop-dark.png",
         "homepage-mobile": "docs/evidence/screenshots/homepage-mobile.png",
-        "toc-navigation": "docs/evidence/screenshots/toc-navigation.png",
-        "selected-work": "docs/evidence/screenshots/selected-work.png",
+        "homepage-mobile-dark": "docs/evidence/screenshots/homepage-mobile-dark.png",
+        "flagship-work": "docs/evidence/screenshots/flagship-work.png",
         "mcp-servers": "docs/evidence/screenshots/mcp-servers.png",
     }
+    for optional in ("toc-navigation", "flagship-section"):
+        candidate = SHOTS_DIR / f"{optional}.png"
+        if candidate.exists():
+            results["screenshots"][optional] = str(candidate.relative_to(ROOT))
     (RESULTS_DIR / "screenshot-results.json").write_text(
         json.dumps(results, indent=2) + "\n", encoding="utf-8"
     )

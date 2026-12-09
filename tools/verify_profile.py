@@ -3,8 +3,9 @@
 
 The profile has no application server. Its "runtime" is GitHub's Markdown
 renderer, so this validator checks the things that can break the rendered
-profile: anchors, TOC targets, heading structure, image alt text, local asset
-references, placeholder content, accidental secrets, and external links.
+profile: anchors and TOC targets when a TOC exists, heading structure, image
+alt text, local asset references (including <source srcset>), the generated
+now-shipping block, placeholder content, accidental secrets, and external links.
 
 Network-dependent checks are opt-in:
     --check-links   verify every external URL
@@ -34,6 +35,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 README = ROOT / "README.md"
 MCP_CONFIG = ROOT / "tools" / "mcp_packages.json"
+NOW_START = "<!-- NOW:START -->"
+NOW_END = "<!-- NOW:END -->"
 RESULTS_DIR = ROOT / "docs" / "evidence" / "test-results"
 USER_AGENT = "dbsectrainer-profile-audit/1.0"
 
@@ -238,6 +241,24 @@ def parse_html_images(text: str) -> list[dict]:
     return images
 
 
+def parse_html_sources(text: str) -> list[dict]:
+    """Parse <source> tags that carry a srcset (used by <picture>)."""
+    sources = []
+    for number, line in lines_outside_fences(text):
+        for match in re.finditer(r"<source\b[^>]*>", line, re.I):
+            tag = match.group(0)
+            srcset = re.search(r"\bsrcset=[\"']([^\"']*)[\"']", tag, re.I)
+            if srcset and srcset.group(1).strip():
+                sources.append(
+                    {
+                        "srcset": html.unescape(srcset.group(1).strip()),
+                        "line": number,
+                        "kind": "html-source",
+                    }
+                )
+    return sources
+
+
 def parse_readme(text: str) -> dict:
     return {
         "anchors": parse_anchors(text),
@@ -245,6 +266,7 @@ def parse_readme(text: str) -> dict:
         "headings": parse_headings(text),
         "links": parse_markdown_links(text) + parse_html_refs(text),
         "images": parse_markdown_images(text) + parse_html_images(text),
+        "sources": parse_html_sources(text),
     }
 
 
@@ -270,19 +292,59 @@ def check_trailing_whitespace(text: str) -> Check:
     )
 
 
+def check_now_block(text: str) -> Check:
+    problems = []
+    warnings = []
+    starts = text.count(NOW_START)
+    ends = text.count(NOW_END)
+    if starts != 1:
+        problems.append(f"expected one NOW:START marker, found {starts}")
+    if ends != 1:
+        problems.append(f"expected one NOW:END marker, found {ends}")
+    if not problems:
+        if text.index(NOW_START) > text.index(NOW_END):
+            problems.append("NOW:END appears before NOW:START")
+        else:
+            block = text[text.index(NOW_START) + len(NOW_START): text.index(NOW_END)].strip()
+            if not block:
+                problems.append("NOW block is empty")
+            dates = re.findall(r"\b(\d{4}-\d{2}-\d{2})\b", block)
+            if not dates:
+                if "No public releases" not in block:
+                    problems.append("NOW block has no ISO date and no empty-state sentence")
+            else:
+                newest = max(dates)
+                age = (datetime.now(timezone.utc).date() - datetime.strptime(newest, "%Y-%m-%d").date()).days
+                if age > 400:
+                    warnings.append(f"newest NOW item is {age} days old; run `make now`")
+    return Check(
+        "now-shipping block is present and current",
+        not problems,
+        "; ".join(problems) if problems else "markers present once; block populated",
+        warnings,
+    )
+
+
 def check_anchor_targets(parsed: dict) -> Check:
-    anchor_ids = {a["rendered_id"] for a in parsed["anchors"]}
-    duplicates = sorted({a["rendered_id"] for a in parsed["anchors"] if [b["rendered_id"] for b in parsed["anchors"]].count(a["rendered_id"]) > 1})
+    rendered_ids = [a["rendered_id"] for a in parsed["anchors"]]
+    anchor_ids = set(rendered_ids)
+    duplicates = sorted({a["rendered_id"] for a in parsed["anchors"] if rendered_ids.count(a["rendered_id"]) > 1})
+    if not parsed["toc"]:
+        return Check(
+            "TOC anchors resolve",
+            not duplicates,
+            "no TOC present; "
+            + (f"duplicate anchors: {', '.join(duplicates)}" if duplicates else f"{len(anchor_ids)} explicit anchors"),
+        )
     missing = [entry for entry in parsed["toc"] if entry["fragment"] not in anchor_ids]
     details = []
     if duplicates:
         details.append(f"duplicate anchors: {', '.join(duplicates)}")
     if missing:
         details.append("unresolved TOC links: " + ", ".join(f"{m['text']} -> #{m['fragment']}" for m in missing))
-    ok = not duplicates and not missing and bool(parsed["toc"])
     return Check(
         "TOC anchors resolve",
-        ok,
+        not duplicates and not missing,
         "; ".join(details) if details else f"{len(parsed['toc'])} TOC links resolve to {len(anchor_ids)} anchors",
     )
 
@@ -299,31 +361,36 @@ def check_heading_structure(parsed: dict, text: str) -> Check:
             problems.append(f"line {heading['line']}: H{previous} -> H{heading['level']} skips a level")
         previous = heading["level"]
 
-    h2s = [h for h in headings if h["level"] == 2]
-    toc_fragments = {entry["fragment"] for entry in parsed["toc"]}
-    lines = text.splitlines()
-    unanchored = []
-    for heading in h2s:
-        if "Table of Contents" in heading["text"]:
-            continue
-        index = heading["line"] - 1
-        probe = index - 1
-        while probe >= 0 and not lines[probe].strip():
-            probe -= 1
-        nearby = lines[probe] if probe >= 0 else ""
-        anchor_match = re.search(r"<a\s+[^>]*\bid=[\"']([^\"']+)[\"']", nearby, re.I)
-        if not anchor_match:
-            unanchored.append(f"line {heading['line']}: {heading['text']}")
-            continue
-        fragment = f"user-content-{anchor_match.group(1)}"
-        if fragment not in toc_fragments:
-            problems.append(f"line {heading['line']}: {heading['text']} is missing from the TOC")
-    if unanchored:
-        problems.append("H2 sections without explicit anchors: " + "; ".join(unanchored))
+    if parsed["toc"]:
+        h2s = [h for h in headings if h["level"] == 2]
+        toc_fragments = {entry["fragment"] for entry in parsed["toc"]}
+        lines = text.splitlines()
+        unanchored = []
+        for heading in h2s:
+            if "Table of Contents" in heading["text"]:
+                continue
+            index = heading["line"] - 1
+            probe = index - 1
+            while probe >= 0 and not lines[probe].strip():
+                probe -= 1
+            nearby = lines[probe] if probe >= 0 else ""
+            anchor_match = re.search(r"<a\s+[^>]*\bid=[\"']([^\"']+)[\"']", nearby, re.I)
+            if not anchor_match:
+                unanchored.append(f"line {heading['line']}: {heading['text']}")
+                continue
+            fragment = f"user-content-{anchor_match.group(1)}"
+            if fragment not in toc_fragments:
+                problems.append(f"line {heading['line']}: {heading['text']} is missing from the TOC")
+        if unanchored:
+            problems.append("H2 sections without explicit anchors: " + "; ".join(unanchored))
+        detail = f"{len(headings)} headings, one H1, every H2 anchored and in the TOC"
+    else:
+        detail = f"{len(headings)} headings, one H1, no TOC present"
+
     return Check(
         "heading hierarchy and section anchors",
         not problems,
-        "; ".join(problems) if problems else f"{len(headings)} headings, one H1, every H2 anchored and in the TOC",
+        "; ".join(problems) if problems else detail,
     )
 
 
@@ -347,11 +414,24 @@ def is_external(target: str) -> bool:
     return bool(re.match(r"^https?://", target, re.I))
 
 
+def srcset_urls(srcset: str) -> list[str]:
+    """Return the URL candidates in a srcset attribute (descriptors dropped)."""
+    urls = []
+    for candidate in srcset.split(","):
+        parts = candidate.strip().split()
+        if parts:
+            urls.append(parts[0])
+    return urls
+
+
 def check_local_assets(parsed: dict) -> Check:
     missing = []
     checked = 0
-    for item in parsed["links"] + parsed["images"]:
-        target = item["target"] if "target" in item else item["src"]
+    targets = [item["target"] for item in parsed["links"]]
+    targets.extend(image["src"] for image in parsed["images"])
+    for source in parsed["sources"]:
+        targets.extend(srcset_urls(source["srcset"]))
+    for target in targets:
         if not target or target.startswith("#") or is_external(target) or target.startswith("mailto:"):
             continue
         path_part = urllib.parse.urlsplit(target).path
@@ -399,6 +479,9 @@ def scan_secrets() -> Check:
 def check_svgs() -> Check:
     problems = []
     svg_paths = sorted((ROOT / "docs" / "archive" / "legacy-svg").glob("*.svg"))
+    assets = ROOT / "assets"
+    if assets.is_dir():
+        svg_paths.extend(sorted(assets.glob("*.svg")))
     for path in svg_paths:
         try:
             root = ET.fromstring(path.read_text(encoding="utf-8"))
@@ -429,6 +512,10 @@ def external_urls(parsed: dict) -> list[str]:
     for image in parsed["images"]:
         if is_external(image["src"]):
             urls.add(image["src"])
+    for source in parsed["sources"]:
+        for url in srcset_urls(source["srcset"]):
+            if is_external(url):
+                urls.add(url)
     return sorted(urls)
 
 
@@ -608,6 +695,7 @@ def main() -> int:
     checks = [
         check_placeholder_content(text),
         check_trailing_whitespace(text),
+        check_now_block(text),
         check_anchor_targets(parsed),
         check_heading_structure(parsed, text),
         check_images(parsed),

@@ -1,6 +1,6 @@
 PYTHON ?= python3
 
-.PHONY: check test validate links preview screenshots live-check mcp-metadata mcp-runtime mcp-workaround clean
+.PHONY: check test validate links preview screenshots live-check now now-dry mcp-metadata mcp-runtime mcp-workaround clean
 
 check: test validate
 
@@ -21,6 +21,12 @@ screenshots:
 
 live-check:
 	$(PYTHON) tools/verify_live_profile.py
+
+now:
+	$(PYTHON) tools/update_now.py
+
+now-dry:
+	$(PYTHON) tools/update_now.py --dry-run
 
 mcp-metadata:
 	$(PYTHON) tools/audit_mcp_packages.py --metadata

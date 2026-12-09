@@ -19,11 +19,23 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from playwright.sync_api import sync_playwright
-
 ROOT = Path(__file__).resolve().parents[1]
 SCREENSHOT_DIR = ROOT / "docs" / "evidence" / "screenshots" / "live"
 RESULTS_DIR = ROOT / "docs" / "evidence" / "test-results"
+
+# GitHub's own browser telemetry beacon is routinely aborted when the page
+# closes. It is not part of the profile, so an aborted request to it is
+# recorded under "ignored" instead of failing the check.
+IGNORABLE_ABORT_PREFIXES = ("https://api.github.com/_private/browser/",)
+
+
+def is_ignorable_failure(url: str, failure: str | None) -> bool:
+    return bool(failure) and "ERR_ABORTED" in failure and url.startswith(IGNORABLE_ABORT_PREFIXES)
+
+
+def record_failed_request(errors: dict, url: str, failure: str | None) -> None:
+    bucket = "ignored" if is_ignorable_failure(url, failure) else "failed"
+    errors[bucket].append({"url": url[:500], "failure": failure})
 
 
 def capture(desktop_page, mobile_page, url: str) -> dict:
@@ -183,6 +195,9 @@ def main() -> int:
     SCREENSHOT_DIR.mkdir(parents=True, exist_ok=True)
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
+    # Imported here so the pure helpers above are testable without Playwright.
+    from playwright.sync_api import sync_playwright
+
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         try:
@@ -192,7 +207,7 @@ def main() -> int:
                 color_scheme="light",
             )
             desktop = desktop_context.new_page()
-            desktop_errors = {"console": [], "failed": [], "bad": []}
+            desktop_errors = {"console": [], "failed": [], "bad": [], "ignored": []}
             desktop.on(
                 "console",
                 lambda message: desktop_errors["console"].append(
@@ -203,8 +218,8 @@ def main() -> int:
             )
             desktop.on(
                 "requestfailed",
-                lambda request: desktop_errors["failed"].append(
-                    {"url": request.url[:500], "failure": request.failure}
+                lambda request: record_failed_request(
+                    desktop_errors, request.url, request.failure
                 ),
             )
             desktop.on(
@@ -224,7 +239,7 @@ def main() -> int:
                 color_scheme="light",
             )
             mobile = mobile_context.new_page()
-            mobile_errors = {"console": [], "failed": [], "bad": []}
+            mobile_errors = {"console": [], "failed": [], "bad": [], "ignored": []}
             mobile.on(
                 "console",
                 lambda message: mobile_errors["console"].append(
@@ -235,8 +250,8 @@ def main() -> int:
             )
             mobile.on(
                 "requestfailed",
-                lambda request: mobile_errors["failed"].append(
-                    {"url": request.url[:500], "failure": request.failure}
+                lambda request: record_failed_request(
+                    mobile_errors, request.url, request.failure
                 ),
             )
             mobile.on(

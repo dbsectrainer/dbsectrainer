@@ -56,7 +56,7 @@ Each repository states what is verified and what is not; see `docs/evidence/veri
 
 ## MCP servers
 
-Six local-first servers, published on npm and listed in the [official MCP registry](https://registry.modelcontextprotocol.io). Node.js 20.19+ is required (trace-inspector requires 22.13+, eval-runner 22.5+). Run any package with `npx -y <package>@latest`.
+Six local-first servers, published on npm and listed in the [official MCP registry](https://registry.modelcontextprotocol.io). Verified on Node.js 26 LTS; minimum is 20.19+ (trace-inspector 22.13+, eval-runner 22.5+). Run any package with `npx -y <package>@latest`.
 
 - **[mcp-agent-trace-inspector](https://github.com/dbsectrainer/mcp-agent-trace-inspector)** · [npm](https://www.npmjs.com/package/mcp-agent-trace-inspector) — Local-first tracing, cost estimates, diffs, and audit logs for MCP agent workflows.
 - **[mcp-cost-tracker-router](https://github.com/dbsectrainer/mcp-cost-tracker-router)** · [npm](https://www.npmjs.com/package/mcp-cost-tracker-router) — Offline token/cost tracking, budget alerts, and model-routing suggestions.

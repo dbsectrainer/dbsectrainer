@@ -57,6 +57,10 @@ class MarkerTests(unittest.TestCase):
         twice = un.replace_block(once, "- x")
         self.assertEqual(once, twice)
 
+    def test_block_spacing_matches_prettier(self) -> None:
+        updated = un.replace_block(self.README, "- x")
+        self.assertIn(f"{un.START}\n\n- x\n{un.END}", updated)
+
     def test_missing_marker_fails(self) -> None:
         with self.assertRaises(ValueError):
             un.replace_block("# Profile\n", "- x")
@@ -134,6 +138,25 @@ class RepositoryItemTests(unittest.TestCase):
     def test_missing_repository_is_reported(self) -> None:
         with self.assertRaises(RuntimeError):
             un.repository_items(["dbsectrainer/gone"], {}, set(), self.today, 365)
+
+
+class NpmWindowTests(unittest.TestCase):
+    today = datetime(2026, 12, 9, tzinfo=timezone.utc).date()
+    recent = (item("2026-12-01", "recent"), "https://github.com/dbsectrainer/recent")
+    stale = (item("2024-01-01", "stale"), "https://github.com/dbsectrainer/stale")
+
+    def test_releases_outside_window_are_dropped(self) -> None:
+        items, repos = un.filter_npm_releases([self.recent, self.stale], self.today, 30)
+        self.assertEqual(items, [self.recent[0]])
+        self.assertEqual(repos, {self.recent[1]})
+
+    def test_stale_release_does_not_hide_repository_updates(self) -> None:
+        _, repos = un.filter_npm_releases([self.stale], self.today, 30)
+        self.assertNotIn(self.stale[1], repos)
+
+    def test_no_releases_in_window_yields_empty_state(self) -> None:
+        items, _ = un.filter_npm_releases([self.stale], self.today, 1)
+        self.assertIn("last 1 days", un.render(items, 1))
 
 
 if __name__ == "__main__":

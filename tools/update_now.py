@@ -90,9 +90,9 @@ def within(date_text: str, today: date, window_days: int) -> bool:
     return today - date.fromisoformat(date_text) <= timedelta(days=window_days)
 
 
-def npm_items(packages: list[dict]) -> tuple[list[Item], set[str]]:
-    items: list[Item] = []
-    repos: set[str] = set()
+def npm_items(packages: list[dict]) -> list[tuple[Item, str]]:
+    """Return (latest-release item, repository URL) for each package."""
+    releases: list[tuple[Item, str]] = []
     for package in packages:
         name = package["name"]
         data = request_json(f"{NPM_REGISTRY}/{urllib.parse.quote(name)}")
@@ -101,15 +101,25 @@ def npm_items(packages: list[dict]) -> tuple[list[Item], set[str]]:
         if not latest or not released:
             raise RuntimeError(f"npm package {name} has no latest release date")
         url = f"{NPM_WEB}/{name}"
-        items.append(
-            Item(
-                date=iso_date(released),
-                markdown=f"[**{escape_markdown(name)}** {escape_markdown(latest)}]({url})",
-                detail="npm release",
-            )
+        item = Item(
+            date=iso_date(released),
+            markdown=f"[**{escape_markdown(name)}** {escape_markdown(latest)}]({url})",
+            detail="npm release",
         )
-        repos.add(package["repo"].rstrip("/"))
-    return items, repos
+        releases.append((item, package["repo"].rstrip("/")))
+    return releases
+
+
+def filter_npm_releases(
+    releases: list[tuple[Item, str]], today: date, window_days: int
+) -> tuple[list[Item], set[str]]:
+    """Keep releases inside the window.
+
+    Only repositories whose release is shown are excluded from repository
+    updates, so a stale release never hides a recent push.
+    """
+    kept = [(item, repo) for item, repo in releases if within(item.date, today, window_days)]
+    return [item for item, _ in kept], {repo for _, repo in kept}
 
 
 def user_repositories() -> dict[str, dict]:
@@ -165,7 +175,7 @@ def repository_items(
 def collect(window_days: int) -> list[Item]:
     config = json.loads(MCP_CONFIG.read_text(encoding="utf-8"))
     today = datetime.now(timezone.utc).date()
-    npm, released_repos = npm_items(config["packages"])
+    npm, released_repos = filter_npm_releases(npm_items(config["packages"]), today, window_days)
     items = npm + repository_items(
         linked_repositories(README.read_text(encoding="utf-8")),
         user_repositories(),
@@ -194,7 +204,8 @@ def replace_block(text: str, block: str) -> str:
         raise ValueError("NOW:START must appear before NOW:END")
     head, tail = text.split(START, 1)
     _, tail = tail.split(END, 1)
-    return f"{head}{START}\n{block.strip()}\n{END}{tail}"
+    # Blank line after START matches Prettier, so a refresh never fights the formatter.
+    return f"{head}{START}\n\n{block.strip()}\n{END}{tail}"
 
 
 def main() -> int:

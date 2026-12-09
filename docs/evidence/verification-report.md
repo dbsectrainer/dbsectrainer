@@ -218,6 +218,8 @@ as historical evidence in [`mcp-runtime.json`](test-results/mcp-runtime.json),
 | `Makefile`                            | `check`, `test`, `validate`, `links`, `preview`, `screenshots`, MCP audit targets.                                                                                                               |
 | `requirements-dev.txt`                | Playwright 1.55.0 and Pillow 10.4.0 for browser evidence.                                                                                                                                        |
 | `.github/workflows/profile-check.yml` | CI: unit tests + structural/link/MCP metadata validation on push and PR. Read-only permissions.                                                                                                  |
+| `.github/workflows/refresh-now.yml`   | Weekly now-shipping refresh; opens a PR on `chore/refresh-now` using the `PROFILE_REFRESH_TOKEN` secret. Workflow token is read-only.                                                            |
+| `.nvmrc`                              | Pins Node.js 26 LTS for the optional MCP runtime audit.                                                                                                                                          |
 | `.github/dependabot.yml`              | Weekly GitHub Actions update PRs.                                                                                                                                                                |
 | `.gitignore`                          | Python, virtualenv, node_modules, and artifact ignores.                                                                                                                                          |
 | `docs/archive/legacy-svg/`            | The six legacy diagrams plus an explanation of why they are not current claims.                                                                                                                  |
@@ -756,6 +758,15 @@ the profile no longer carries the verification and command runbook.
   profile until the repository is public again.
 - Dropped the three closed, unmerged upstream PRs from the profile; the merged Microsoft
   PR remains. The audit's contribution-status corrections are unchanged.
+
+**Node.js 26 and scheduled refresh.**
+
+- `make mcp-runtime` on Node.js v26.14.0 (LTS): 6/6 packages completed the MCP
+  initialize + tools/list handshake (`docs/evidence/test-results/mcp-runtime.json`).
+  README now states "Verified on Node.js 26 LTS"; the per-package minimums are
+  unchanged because they come from each package's published `engines.node`.
+- Added `.github/workflows/refresh-now.yml`, which proposes refreshes as pull
+  requests and needs the `PROFILE_REFRESH_TOKEN` secret (see `MAINTAINING.md`).
 
 **Residual risks.**
 

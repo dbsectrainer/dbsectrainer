@@ -8,7 +8,7 @@ application server and no build step.
 
 - Python 3.12+
 - Playwright 1.55+ with Chromium for screenshots and accessibility evidence
-- Node.js 20.19+ only for the optional MCP package audit
+- Node.js 26 LTS (pinned in `.nvmrc`) only for the optional MCP package audit
 - Network access for link, registry, and preview checks
 - `GITHUB_TOKEN` is optional; it only raises GitHub API rate limits for
   `make preview` and the repository lookups in `make now`
@@ -51,12 +51,20 @@ any lookup fails. A run makes one GitHub repositories request and six npm
 registry requests; set `GITHUB_TOKEN` to raise GitHub's unauthenticated rate
 limit. `make now-dry` prints a unified diff instead of editing.
 
-The refresh is deliberately manual. `main` is protected by a repository ruleset
-that requires pull requests, so a scheduled workflow using `GITHUB_TOKEN` cannot
-push a refresh commit. If automation is wanted later, the safe paths are a
-scheduled job that opens a pull request with a fine-grained token, or an explicit
-ruleset bypass limited to the refresh workflow. Until then: run `make now`, review
-the diff, and open a PR like any other change.
+`.github/workflows/refresh-now.yml` runs the refresh every Monday at 13:00 UTC
+(and on demand via `workflow_dispatch`). `main` requires pull requests, so the
+workflow never pushes to `main`: it validates the rebuilt README, then force-pushes
+the `chore/refresh-now` branch and opens a pull request (or updates the open one).
+If nothing changed, it exits successfully without a commit.
+
+One-time setup: create a fine-grained personal access token scoped to only
+`dbsectrainer/dbsectrainer` with **Contents** and **Pull requests** set to
+read/write, and store it as the repository secret `PROFILE_REFRESH_TOKEN`. A PAT is
+required because pull requests opened with `GITHUB_TOKEN` do not trigger the
+required `Profile checks` workflow. Without the secret the job fails with a clear
+error only when there is a change to propose.
+
+Manual refresh still works: run `make now`, review the diff, and open a PR.
 
 ## Assets
 

@@ -110,19 +110,19 @@ Raw evidence is under [`docs/evidence/`](.):
 
 ## 3. Repository assessment
 
-| Property | Finding |
-| --- | --- |
-| Repository type | GitHub profile README (`dbsectrainer/dbsectrainer`) |
-| Stack | Markdown, HTML, SVG; Python 3.12 verification tooling |
-| Entry point | `README.md`, rendered by GitHub |
-| Application server | None |
-| Build step | None; GitHub renders the Markdown |
-| Package manager / lockfile | None originally; `requirements-dev.txt` added for the optional browser harness |
-| Tests before audit | None |
-| CI before audit | None |
-| License | No repository license; profile content is personal, so no license was added |
-| Public repositories | 18 at the time of audit |
-| Live profile name/bio | Donnivis Baker; “Senior Software Engineer \| Cloud & Security Architect \| DevOps Leader \| Specializing in scalable microservices, secure cloud solutions, and AI/ML integration.” |
+| Property                   | Finding                                                                                                                                                                             |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Repository type            | GitHub profile README (`dbsectrainer/dbsectrainer`)                                                                                                                                 |
+| Stack                      | Markdown, HTML, SVG; Python 3.12 verification tooling                                                                                                                               |
+| Entry point                | `README.md`, rendered by GitHub                                                                                                                                                     |
+| Application server         | None                                                                                                                                                                                |
+| Build step                 | None; GitHub renders the Markdown                                                                                                                                                   |
+| Package manager / lockfile | None originally; `requirements-dev.txt` added for the optional browser harness                                                                                                      |
+| Tests before audit         | None                                                                                                                                                                                |
+| CI before audit            | None                                                                                                                                                                                |
+| License                    | No repository license; profile content is personal, so no license was added                                                                                                         |
+| Public repositories        | 18 at the time of audit                                                                                                                                                             |
+| Live profile name/bio      | Donnivis Baker; “Senior Software Engineer \| Cloud & Security Architect \| DevOps Leader \| Specializing in scalable microservices, secure cloud solutions, and AI/ML integration.” |
 
 The README was 310 lines and the repository contained six SVGs that no longer appeared in any
 README. Git history showed the diagrams were removed from the README in an earlier rewrite but
@@ -140,21 +140,21 @@ The `controlplane` GitHub Pages demo still returned HTTP 200, but the source rep
 
 Severity reflects impact on a visitor or on the accuracy of the public profile.
 
-| ID | Severity | Finding | Evidence | Resolution |
-| --- | --- | --- | --- | --- |
-| F-01 | Critical | Three README links returned 404: `ai_cloud_dashboard`, `controlplane`, and `microsoft/generativeai-for-beginners` (wrong slug; the real repository is `microsoft/generative-ai-for-beginners`). | [`baseline-link-check.txt`](test-results/baseline-link-check.txt) | Removed the deleted/private projects; fixed the Microsoft URL; owner confirmed `ai_cloud_dashboard` deletion and the pending `controlplane` update. |
-| F-02 | Critical | Contact and support sections used template placeholders: `your.email@example.com`, `https://yourwebsite.com`, `https://www.buymeacoffee.com/yourusername`. The GitHub Sponsors URL redirected to the profile, so the account is not sponsorable. | [`baseline-placeholders.txt`](test-results/baseline-placeholders.txt) | Replaced with GitHub, LinkedIn, npm, and MCP registry links. Removed the fictional email, website, Buy Me a Coffee, and inactive Sponsors links. |
-| F-03 | Critical | Every advertised MCP `npx` install command failed. Published `1.0.0` tarballs import `yargs`, which is absent from their `dependencies`. | [`mcp-runtime.json`](test-results/mcp-runtime.json), [`mcp-dependency-analysis.txt`](test-results/mcp-dependency-analysis.txt) | Owner republished all six as `1.0.1` with `yargs` in runtime dependencies; `npx -y <package>@latest` now completes the MCP handshake 6/6. Profile documents the working pattern. |
-| F-04 | High | “Merged PRs”/“Enhanced” claims for Microsoft Data Formulator and MetaGPT were not merged. The Data Formulator Docker PR (#90), MetaGPT Ollama PR (#1735), and ScoutSuite PR (#1695) were all closed without merge. The Generative AI for Beginners PR (#698) was merged. | [`baseline-contribution-claims.json`](test-results/baseline-contribution-claims.json) | Rewrote the section as **Merged** vs **Proposed**, explicitly noting the three proposals were closed without merge. |
-| F-05 | High | The original TOC relied on GitHub mapping `#-about-me` to the rendered `#user-content--about-me` anchor. On the desktop profile page the click changed the hash but did not scroll. | [`baseline-live-toc-desktop.json`](test-results/baseline-live-toc-desktop.json), [`baseline-live-toc.json`](test-results/baseline-live-toc.json) | Added explicit `<a id="…">` anchors and TOC links to the rendered `#user-content-…` IDs. Verified all 8 links with real clicks in the preview; verified the prefixed-anchor technique on the live GitHub profile by injecting a temporary link in the browser. |
-| F-06 | High | The README described a “Full-Stack Developer & Technical Architect / AI/ML Security Engineer”, contradicting the public GitHub bio (“Senior Software Engineer / Cloud & Security Architect / DevOps Leader”). The project list was stale and the profile omitted all 2026 work. | Live profile and GitHub user API ([`baseline-contribution-claims.json`](test-results/baseline-contribution-claims.json)) | Aligned the headline and About section with the public bio; replaced the project list with current, verified repositories. |
-| F-07 | Medium | Nested Markdown under *Enterprise Checklist Dashboard* rendered “Tech Stack:” and “Why it matters:” as continuations of the preceding bullet, producing a malformed block. | Pre-change live screenshot [`before/live-profile-desktop.png`](screenshots/before/live-profile-desktop.png) | Replaced the long nested project bullets with a two-column table and short stack lines. |
-| F-08 | Medium | Heading hierarchy was H1 → H2 (Table of Contents) → H3 for every main section, so all content sections were semantically subordinate to the TOC. | Pre-change README | Main sections are now H2 with explicit anchors; one H1; heading-level jumps are checked by the validator. |
-| F-09 | Medium | Six SVG diagrams were unreferenced and some contained unverified career/technology claims. | [`baseline-svg-references.txt`](test-results/baseline-svg-references.txt) (zero references) | Moved to [`docs/archive/legacy-svg/`](../archive/legacy-svg/) with an explanation; not part of the rendered profile. |
-| F-10 | Medium | No tests, link checks, secret scan, accessibility check, or CI existed. | Repository inventory | Added a Python validator, 18 unit tests, GitHub Actions, Dependabot, preview renderer, and Playwright evidence harness. |
-| F-11 | Low | The decorative rainbow image had `alt=""` and was auto-wrapped in a link by GitHub, producing an axe `link-name` serious violation. | First axe run in `test-results/axe-results.json` history; fixed result is zero violations | Gave the image the accessible name “Rainbow divider”. |
-| F-12 | Medium | No mobile-specific layout check existed; project tables were long and dense. | Pre-change live mobile screenshot | Converted Selected Work to two columns, shortened descriptions, and added mobile checks for overflow, images, and tables. |
-| F-13 | Low | The README contained trailing spaces used for visual line breaks and generic marketing metrics that could not be substantiated (“99.9% compliance”, “99.99% availability”, “80% reduction”, “Recognized in Cloud Computing Monthly”). | Pre-change README | Removed trailing whitespace and unverifiable claims; kept only claims backed by repository documentation. |
+| ID   | Severity | Finding                                                                                                                                                                                                                                                                         | Evidence                                                                                                                                         | Resolution                                                                                                                                                                                                                                                     |
+| ---- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F-01 | Critical | Three README links returned 404: `ai_cloud_dashboard`, `controlplane`, and `microsoft/generativeai-for-beginners` (wrong slug; the real repository is `microsoft/generative-ai-for-beginners`).                                                                                 | [`baseline-link-check.txt`](test-results/baseline-link-check.txt)                                                                                | Removed the deleted/private projects; fixed the Microsoft URL; owner confirmed `ai_cloud_dashboard` deletion and the pending `controlplane` update.                                                                                                            |
+| F-02 | Critical | Contact and support sections used template placeholders: `your.email@example.com`, `https://yourwebsite.com`, `https://www.buymeacoffee.com/yourusername`. The GitHub Sponsors URL redirected to the profile, so the account is not sponsorable.                                | [`baseline-placeholders.txt`](test-results/baseline-placeholders.txt)                                                                            | Replaced with GitHub, LinkedIn, npm, and MCP registry links. Removed the fictional email, website, Buy Me a Coffee, and inactive Sponsors links.                                                                                                               |
+| F-03 | Critical | Every advertised MCP `npx` install command failed. Published `1.0.0` tarballs import `yargs`, which is absent from their `dependencies`.                                                                                                                                        | [`mcp-runtime.json`](test-results/mcp-runtime.json), [`mcp-dependency-analysis.txt`](test-results/mcp-dependency-analysis.txt)                   | Owner republished all six as `1.0.1` with `yargs` in runtime dependencies; `npx -y <package>@latest` now completes the MCP handshake 6/6. Profile documents the working pattern.                                                                               |
+| F-04 | High     | “Merged PRs”/“Enhanced” claims for Microsoft Data Formulator and MetaGPT were not merged. The Data Formulator Docker PR (#90), MetaGPT Ollama PR (#1735), and ScoutSuite PR (#1695) were all closed without merge. The Generative AI for Beginners PR (#698) was merged.        | [`baseline-contribution-claims.json`](test-results/baseline-contribution-claims.json)                                                            | Rewrote the section as **Merged** vs **Proposed**, explicitly noting the three proposals were closed without merge.                                                                                                                                            |
+| F-05 | High     | The original TOC relied on GitHub mapping `#-about-me` to the rendered `#user-content--about-me` anchor. On the desktop profile page the click changed the hash but did not scroll.                                                                                             | [`baseline-live-toc-desktop.json`](test-results/baseline-live-toc-desktop.json), [`baseline-live-toc.json`](test-results/baseline-live-toc.json) | Added explicit `<a id="…">` anchors and TOC links to the rendered `#user-content-…` IDs. Verified all 8 links with real clicks in the preview; verified the prefixed-anchor technique on the live GitHub profile by injecting a temporary link in the browser. |
+| F-06 | High     | The README described a “Full-Stack Developer & Technical Architect / AI/ML Security Engineer”, contradicting the public GitHub bio (“Senior Software Engineer / Cloud & Security Architect / DevOps Leader”). The project list was stale and the profile omitted all 2026 work. | Live profile and GitHub user API ([`baseline-contribution-claims.json`](test-results/baseline-contribution-claims.json))                         | Aligned the headline and About section with the public bio; replaced the project list with current, verified repositories.                                                                                                                                     |
+| F-07 | Medium   | Nested Markdown under _Enterprise Checklist Dashboard_ rendered “Tech Stack:” and “Why it matters:” as continuations of the preceding bullet, producing a malformed block.                                                                                                      | Pre-change live screenshot [`before/live-profile-desktop.png`](screenshots/before/live-profile-desktop.png)                                      | Replaced the long nested project bullets with a two-column table and short stack lines.                                                                                                                                                                        |
+| F-08 | Medium   | Heading hierarchy was H1 → H2 (Table of Contents) → H3 for every main section, so all content sections were semantically subordinate to the TOC.                                                                                                                                | Pre-change README                                                                                                                                | Main sections are now H2 with explicit anchors; one H1; heading-level jumps are checked by the validator.                                                                                                                                                      |
+| F-09 | Medium   | Six SVG diagrams were unreferenced and some contained unverified career/technology claims.                                                                                                                                                                                      | [`baseline-svg-references.txt`](test-results/baseline-svg-references.txt) (zero references)                                                      | Moved to [`docs/archive/legacy-svg/`](../archive/legacy-svg/) with an explanation; not part of the rendered profile.                                                                                                                                           |
+| F-10 | Medium   | No tests, link checks, secret scan, accessibility check, or CI existed.                                                                                                                                                                                                         | Repository inventory                                                                                                                             | Added a Python validator, 18 unit tests, GitHub Actions, Dependabot, preview renderer, and Playwright evidence harness.                                                                                                                                        |
+| F-11 | Low      | The decorative rainbow image had `alt=""` and was auto-wrapped in a link by GitHub, producing an axe `link-name` serious violation.                                                                                                                                             | First axe run in `test-results/axe-results.json` history; fixed result is zero violations                                                        | Gave the image the accessible name “Rainbow divider”.                                                                                                                                                                                                          |
+| F-12 | Medium   | No mobile-specific layout check existed; project tables were long and dense.                                                                                                                                                                                                    | Pre-change live mobile screenshot                                                                                                                | Converted Selected Work to two columns, shortened descriptions, and added mobile checks for overflow, images, and tables.                                                                                                                                      |
+| F-13 | Low      | The README contained trailing spaces used for visual line breaks and generic marketing metrics that could not be substantiated (“99.9% compliance”, “99.99% availability”, “80% reduction”, “Recognized in Cloud Computing Monthly”).                                           | Pre-change README                                                                                                                                | Removed trailing whitespace and unverifiable claims; kept only claims backed by repository documentation.                                                                                                                                                      |
 
 ### MCP republish verification
 
@@ -162,14 +162,14 @@ The initial finding was a release-artifact gap: `mcp-agent-trace-inspector` sour
 been validated and fixed, but the published `1.0.0` tarball predated that change. The owner has
 now republished all six packages:
 
-| Package | Latest npm | Published | Official MCP registry | `yargs` in deps | Published runtime |
-| --- | --- | --- | --- | --- | --- |
-| `mcp-agent-trace-inspector` | `1.0.1` | 2026-11-04 | `1.0.1` | Yes | 13 tools, pass |
-| `mcp-cost-tracker-router` | `1.0.1` | 2026-11-04 | `1.0.1` | Yes | 15 tools, pass |
-| `mcp-data-pipeline-connector` | `1.0.1` | 2026-11-04 | `1.0.1` | Yes | 7 tools, pass |
-| `mcp-eval-runner` | `1.0.1` | 2026-11-04 | `1.0.1` | Yes | 10 tools, pass |
-| `mcp-legal-doc-analyzer` | `1.0.1` | 2026-11-04 | `1.0.1` | Yes | 9 tools, pass |
-| `mcp-server-health-monitor` | `1.0.1` | 2026-11-04 | `1.0.1` | Yes | 8 tools, pass |
+| Package                       | Latest npm | Published  | Official MCP registry | `yargs` in deps | Published runtime |
+| ----------------------------- | ---------- | ---------- | --------------------- | --------------- | ----------------- |
+| `mcp-agent-trace-inspector`   | `1.0.1`    | 2026-11-04 | `1.0.1`               | Yes             | 13 tools, pass    |
+| `mcp-cost-tracker-router`     | `1.0.1`    | 2026-11-04 | `1.0.1`               | Yes             | 15 tools, pass    |
+| `mcp-data-pipeline-connector` | `1.0.1`    | 2026-11-04 | `1.0.1`               | Yes             | 7 tools, pass     |
+| `mcp-eval-runner`             | `1.0.1`    | 2026-11-04 | `1.0.1`               | Yes             | 10 tools, pass    |
+| `mcp-legal-doc-analyzer`      | `1.0.1`    | 2026-11-04 | `1.0.1`               | Yes             | 9 tools, pass     |
+| `mcp-server-health-monitor`   | `1.0.1`    | 2026-11-04 | `1.0.1`               | Yes             | 8 tools, pass     |
 
 `npx -y <package>@latest` now completes an MCP initialize + `tools/list` handshake for **6/6**
 packages. The earlier `1.0.0` failure, and the `yargs` workaround that isolated it, are retained
@@ -206,22 +206,22 @@ as historical evidence in [`mcp-runtime.json`](test-results/mcp-runtime.json),
 
 ### Repository and tooling
 
-| File | Purpose |
-| --- | --- |
-| `tools/verify_profile.py` | Structural validator: placeholders, anchors, TOC, heading hierarchy, image alt text, local assets, secret patterns, archived SVG safety, external links, npm/MCP metadata. Writes JSON evidence. |
-| `tools/render_preview.py` | Renders `README.md` through GitHub's Markdown API, verifies every TOC target, downloads the profile snapshot/avatar, and builds a self-contained preview. |
-| `tools/capture_screenshots.py` | Playwright harness: desktop/mobile screenshots, image loading, console/network capture, real TOC clicks, mobile overflow, section crops, axe-core. |
-| `tools/audit_mcp_packages.py` | Verifies npm maintainership and official MCP registry listings; optional published-command and `yargs`-workaround runtime probes. |
-| `tools/mcp_packages.json` | Package inventory shared by the validator and MCP auditor. |
-| `tools/vendor/github-markdown.css` | Vendored GitHub Markdown CSS (MIT) for the preview. |
-| `tests/test_verify_profile.py` | 18 regression tests for the validator primitives. |
-| `Makefile` | `check`, `test`, `validate`, `links`, `preview`, `screenshots`, MCP audit targets. |
-| `requirements-dev.txt` | Playwright 1.55.0 and Pillow 10.4.0 for browser evidence. |
-| `.github/workflows/profile-check.yml` | CI: unit tests + structural/link/MCP metadata validation on push and PR. Read-only permissions. |
-| `.github/dependabot.yml` | Weekly GitHub Actions update PRs. |
-| `.gitignore` | Python, virtualenv, node_modules, and artifact ignores. |
-| `docs/archive/legacy-svg/` | The six legacy diagrams plus an explanation of why they are not current claims. |
-| `docs/evidence/` | Screenshots, build output, test output, and this report. |
+| File                                  | Purpose                                                                                                                                                                                          |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `tools/verify_profile.py`             | Structural validator: placeholders, anchors, TOC, heading hierarchy, image alt text, local assets, secret patterns, archived SVG safety, external links, npm/MCP metadata. Writes JSON evidence. |
+| `tools/render_preview.py`             | Renders `README.md` through GitHub's Markdown API, verifies every TOC target, downloads the profile snapshot/avatar, and builds a self-contained preview.                                        |
+| `tools/capture_screenshots.py`        | Playwright harness: desktop/mobile screenshots, image loading, console/network capture, real TOC clicks, mobile overflow, section crops, axe-core.                                               |
+| `tools/audit_mcp_packages.py`         | Verifies npm maintainership and official MCP registry listings; optional published-command and `yargs`-workaround runtime probes.                                                                |
+| `tools/mcp_packages.json`             | Package inventory shared by the validator and MCP auditor.                                                                                                                                       |
+| `tools/vendor/github-markdown.css`    | Vendored GitHub Markdown CSS (MIT) for the preview.                                                                                                                                              |
+| `tests/test_verify_profile.py`        | 18 regression tests for the validator primitives.                                                                                                                                                |
+| `Makefile`                            | `check`, `test`, `validate`, `links`, `preview`, `screenshots`, MCP audit targets.                                                                                                               |
+| `requirements-dev.txt`                | Playwright 1.55.0 and Pillow 10.4.0 for browser evidence.                                                                                                                                        |
+| `.github/workflows/profile-check.yml` | CI: unit tests + structural/link/MCP metadata validation on push and PR. Read-only permissions.                                                                                                  |
+| `.github/dependabot.yml`              | Weekly GitHub Actions update PRs.                                                                                                                                                                |
+| `.gitignore`                          | Python, virtualenv, node_modules, and artifact ignores.                                                                                                                                          |
+| `docs/archive/legacy-svg/`            | The six legacy diagrams plus an explanation of why they are not current claims.                                                                                                                  |
+| `docs/evidence/`                      | Screenshots, build output, test output, and this report.                                                                                                                                         |
 
 ### Deliberately not changed
 
@@ -237,16 +237,16 @@ as historical evidence in [`mcp-runtime.json`](test-results/mcp-runtime.json),
 
 ## 6. Verification environment
 
-| Component | Version |
-| --- | --- |
-| Host | macOS 27.0.1, arm64 |
-| Python | 3.12.7 |
-| Node.js | 26.13.0 |
-| npm | 11.20.0 |
-| Playwright | 1.55.0 |
-| Chromium | 140.0.7339.16 (Playwright build 1187) |
-| WebKit | Playwright build 2203 |
-| Pillow | 10.4.0 |
+| Component  | Version                               |
+| ---------- | ------------------------------------- |
+| Host       | macOS 27.0.1, arm64                   |
+| Python     | 3.12.7                                |
+| Node.js    | 26.13.0                               |
+| npm        | 11.20.0                               |
+| Playwright | 1.55.0                                |
+| Chromium   | 140.0.7339.16 (Playwright build 1187) |
+| WebKit     | Playwright build 2203                 |
+| Pillow     | 10.4.0                                |
 
 Dependency installation was verified with `python3 -m pip install -r requirements-dev.txt`;
 the pinned packages were already satisfied. See
@@ -334,18 +334,18 @@ Axe violations:     0 (0 serious/critical)
 PASS: screenshots, images, TOC navigation, mobile layout, console, network, and axe checks
 ```
 
-| Check | Result |
-| --- | --- |
-| Desktop viewport | 1440 × 900, full page 1440 × 3716 |
-| Mobile viewport | 390 × 844, full page 390 × 5923, device scale 1 |
-| Console errors | 0 desktop, 0 mobile |
-| Failed requests | 0 desktop, 0 mobile |
-| HTTP responses ≥ 400 | 0 desktop, 0 mobile |
-| Images loaded | 11/11 desktop, 11/11 mobile |
-| TOC links | 8/8 exist and scroll to their targets |
-| Horizontal overflow | 0 px at 390 px |
-| axe-core 4.10.3 | 0 violations (WCAG 2.0/2.1/2.2 A/AA tags) |
-| Section crops | `selected-work.png` and `mcp-servers.png` |
+| Check                | Result                                          |
+| -------------------- | ----------------------------------------------- |
+| Desktop viewport     | 1440 × 900, full page 1440 × 3716               |
+| Mobile viewport      | 390 × 844, full page 390 × 5923, device scale 1 |
+| Console errors       | 0 desktop, 0 mobile                             |
+| Failed requests      | 0 desktop, 0 mobile                             |
+| HTTP responses ≥ 400 | 0 desktop, 0 mobile                             |
+| Images loaded        | 11/11 desktop, 11/11 mobile                     |
+| TOC links            | 8/8 exist and scroll to their targets           |
+| Horizontal overflow  | 0 px at 390 px                                  |
+| axe-core 4.10.3      | 0 violations (WCAG 2.0/2.1/2.2 A/AA tags)       |
+| Section crops        | `selected-work.png` and `mcp-servers.png`       |
 
 Artifacts:
 
@@ -421,13 +421,13 @@ A direct push to `main` was rejected by the repository ruleset (`GH013: Changes 
 through a pull request`). The commit was moved to `profile-audit-2026-11`, pushed, and merged
 through PR #3. The `validate` GitHub Actions job passed before the merge.
 
-| Item | Result |
-| --- | --- |
-| Pull requests | [#3](https://github.com/dbsectrainer/dbsectrainer/pull/3) and [#7](https://github.com/dbsectrainer/dbsectrainer/pull/7) — merged |
-| Merge commits | `9e7a61113eb45e2483ce63fb194dbebbf8987deb` (audit), `cee0a343e5daa7c3750ee7706b458961769fe664` (MCP note) |
-| CI check | `validate` — pass on PR #3 (10 s) and PR #7 (8 s) |
-| Live README SHA-256 (post-PR #7 verification) | `1a5b397e908053998cd22209ffd8daab2b5695c21a056adcee69395527645153` |
-| Local `README.md` SHA-256 (post-PR #7 verification) | `1a5b397e908053998cd22209ffd8daab2b5695c21a056adcee69395527645153` |
+| Item                                                | Result                                                                                                                           |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Pull requests                                       | [#3](https://github.com/dbsectrainer/dbsectrainer/pull/3) and [#7](https://github.com/dbsectrainer/dbsectrainer/pull/7) — merged |
+| Merge commits                                       | `9e7a61113eb45e2483ce63fb194dbebbf8987deb` (audit), `cee0a343e5daa7c3750ee7706b458961769fe664` (MCP note)                        |
+| CI check                                            | `validate` — pass on PR #3 (10 s) and PR #7 (8 s)                                                                                |
+| Live README SHA-256 (post-PR #7 verification)       | `1a5b397e908053998cd22209ffd8daab2b5695c21a056adcee69395527645153`                                                               |
+| Local `README.md` SHA-256 (post-PR #7 verification) | `1a5b397e908053998cd22209ffd8daab2b5695c21a056adcee69395527645153`                                                               |
 
 After the `1.0.1` MCP install note was merged in PR #7, the published page was re-checked with a real browser:
 
@@ -444,15 +444,15 @@ Mobile layout: {'innerWidth': 390, 'visualWidth': 390, 'clientWidth': 390,
 PASS: published profile content, images, TOC, console, network, and mobile layout
 ```
 
-| Live check | Result |
-| --- | --- |
-| Updated content present | **Pass** — “Selected Work” and “AEGIS” found in the live article |
-| H1 visible on the live profile | **Pass** — “Hi, I'm Donnivis Baker 👋” |
-| Images | **10/10 loaded**, 0 broken |
-| TOC navigation | **8/8 links scrolled to a visible target** |
-| Desktop console/network | **0 errors, 0 failed requests, 0 responses ≥ 400** |
-| Mobile 390 px | **0 px overflow**; article width 308 px; 0 console/network errors |
-| Accessibility | Local GitHub-API preview: **0 axe violations**. Live axe injection was blocked by GitHub's CSP (`script-src`), so the live page was not axe-scanned. |
+| Live check                     | Result                                                                                                                                               |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Updated content present        | **Pass** — “Selected Work” and “AEGIS” found in the live article                                                                                     |
+| H1 visible on the live profile | **Pass** — “Hi, I'm Donnivis Baker 👋”                                                                                                               |
+| Images                         | **10/10 loaded**, 0 broken                                                                                                                           |
+| TOC navigation                 | **8/8 links scrolled to a visible target**                                                                                                           |
+| Desktop console/network        | **0 errors, 0 failed requests, 0 responses ≥ 400**                                                                                                   |
+| Mobile 390 px                  | **0 px overflow**; article width 308 px; 0 console/network errors                                                                                    |
+| Accessibility                  | Local GitHub-API preview: **0 axe violations**. Live axe injection was blocked by GitHub's CSP (`script-src`), so the live page was not axe-scanned. |
 
 The live screenshots are from the post-PR #7 run. Clean live captures: [`live-profile-header-desktop.png`](screenshots/live/live-profile-header-desktop.png),
 [`live-profile-header-mobile.png`](screenshots/live/live-profile-header-mobile.png), and
@@ -512,19 +512,19 @@ remains.
 
 ## 8. Screenshots and evidence
 
-| Screenshot | Source | Demonstrates |
-| --- | --- | --- |
-| [`homepage-desktop.png`](screenshots/homepage-desktop.png) | Local preview, GitHub Markdown API HTML | Updated profile at 1440 px: header, TOC, About, Selected Work, MCP table, Tech Stack, Open Source, contact, verification section. |
-| [`homepage-mobile.png`](screenshots/homepage-mobile.png) | Local preview, 390 px viewport | Mobile layout with no horizontal overflow; sidebar stack; two-column project table; wrapped code block; wrapped badges. |
-| [`toc-navigation.png`](screenshots/toc-navigation.png) | Local preview after a real click | TOC navigation to Selected Work; proves the anchor target is reached. |
-| [`selected-work.png`](screenshots/selected-work.png) | Crop of desktop preview | Current project table and “Also shipped” list. |
-| [`mcp-servers.png`](screenshots/mcp-servers.png) | Crop of desktop preview | Six MCP servers with repository and npm links; no broken install command. |
-| [`homepage-webkit-desktop.png`](screenshots/homepage-webkit-desktop.png) | WebKit preview | Second-engine render and TOC navigation. |
-| [`live/live-profile-header-desktop.png`](screenshots/live/live-profile-header-desktop.png) | **Live github.com**, post-merge | Published header, H1, subtitle, TOC, and About opening; actual github.com capture. |
-| [`live/live-profile-header-mobile.png`](screenshots/live/live-profile-header-mobile.png) | **Live github.com**, post-merge, 390 px | Published mobile header and TOC; no overflow. |
-| [`live/live-profile-toc-desktop.png`](screenshots/live/live-profile-toc-desktop.png) | **Live github.com**, after a TOC click | Published TOC navigation to Selected Work. |
-| [`before/live-profile-desktop.png`](screenshots/before/live-profile-desktop.png) | **Live github.com**, pre-change | Original profile: stale projects, 404 links, placeholder contact/support, old TOC. |
-| [`before/live-profile-mobile.png`](screenshots/before/live-profile-mobile.png) | **Live github.com**, pre-change | Original mobile profile. |
+| Screenshot                                                                                 | Source                                  | Demonstrates                                                                                                                      |
+| ------------------------------------------------------------------------------------------ | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| [`homepage-desktop.png`](screenshots/homepage-desktop.png)                                 | Local preview, GitHub Markdown API HTML | Updated profile at 1440 px: header, TOC, About, Selected Work, MCP table, Tech Stack, Open Source, contact, verification section. |
+| [`homepage-mobile.png`](screenshots/homepage-mobile.png)                                   | Local preview, 390 px viewport          | Mobile layout with no horizontal overflow; sidebar stack; two-column project table; wrapped code block; wrapped badges.           |
+| [`toc-navigation.png`](screenshots/toc-navigation.png)                                     | Local preview after a real click        | TOC navigation to Selected Work; proves the anchor target is reached.                                                             |
+| [`selected-work.png`](screenshots/selected-work.png)                                       | Crop of desktop preview                 | Current project table and “Also shipped” list.                                                                                    |
+| [`mcp-servers.png`](screenshots/mcp-servers.png)                                           | Crop of desktop preview                 | Six MCP servers with repository and npm links; no broken install command.                                                         |
+| [`homepage-webkit-desktop.png`](screenshots/homepage-webkit-desktop.png)                   | WebKit preview                          | Second-engine render and TOC navigation.                                                                                          |
+| [`live/live-profile-header-desktop.png`](screenshots/live/live-profile-header-desktop.png) | **Live github.com**, post-merge         | Published header, H1, subtitle, TOC, and About opening; actual github.com capture.                                                |
+| [`live/live-profile-header-mobile.png`](screenshots/live/live-profile-header-mobile.png)   | **Live github.com**, post-merge, 390 px | Published mobile header and TOC; no overflow.                                                                                     |
+| [`live/live-profile-toc-desktop.png`](screenshots/live/live-profile-toc-desktop.png)       | **Live github.com**, after a TOC click  | Published TOC navigation to Selected Work.                                                                                        |
+| [`before/live-profile-desktop.png`](screenshots/before/live-profile-desktop.png)           | **Live github.com**, pre-change         | Original profile: stale projects, 404 links, placeholder contact/support, old TOC.                                                |
+| [`before/live-profile-mobile.png`](screenshots/before/live-profile-mobile.png)             | **Live github.com**, pre-change         | Original mobile profile.                                                                                                          |
 
 Key images:
 
@@ -532,21 +532,21 @@ Key images:
   <img src="screenshots/homepage-desktop.png" alt="Updated profile desktop preview" width="760">
 </p>
 
-*Updated profile — desktop preview. The yellow banner identifies it as a local preview; the
-Markdown HTML is from GitHub's API.*
+_Updated profile — desktop preview. The yellow banner identifies it as a local preview; the
+Markdown HTML is from GitHub's API._
 
 <p>
   <img src="screenshots/homepage-mobile.png" alt="Updated profile mobile preview" width="260">
 </p>
 
-*Updated profile — 390 px mobile preview. No horizontal overflow; 11/11 images loaded.*
+_Updated profile — 390 px mobile preview. No horizontal overflow; 11/11 images loaded._
 
 <p>
   <img src="screenshots/live/live-profile-header-desktop.png" alt="Published GitHub profile header" width="760">
 </p>
 
-*Published profile — actual github.com capture after PR #3 was merged. The H1, subtitle, TOC, and
-About opening are visible at the top of the live page.*
+_Published profile — actual github.com capture after PR #3 was merged. The H1, subtitle, TOC, and
+About opening are visible at the top of the live page._
 
 The before screenshots and the live header/TOC screenshots are actual github.com captures. The
 full homepage “after” screenshots are local previews (GitHub Markdown API HTML plus a local
@@ -637,23 +637,23 @@ owner.
 
 ## 10. Final quality gate
 
-| Gate | Result | Evidence |
-| --- | --- | --- |
-| Dependencies install | **PASS** | `pip install -r requirements-dev.txt`; all pinned requirements satisfied. |
-| Application starts | **PASS** | No server. Live github.com profile returns the updated content; H1 and TOC verified. |
-| Production build | **PASS** | No bundler. PR #3 merged; the live page is the production artifact; GitHub Actions passed. |
-| Type checking | **N/A** | No typed application. Python tooling compiles. |
-| Linting | **PASS (custom)** | 10/10 structural checks; no linter was configured in the original repo. |
-| Existing automated tests | **PASS** | 18/18 unit tests. |
-| Critical profile workflows | **PASS** | 8/8 TOC links scroll; links checked; mobile/desktop render. |
-| Browser console | **PASS** | Live Chromium: 0 errors/failures. Local WebKit: 0 errors/failures. Firefox unavailable. |
-| API integrations | **PASS** | npm/MCP metadata 6/6; published runtime 6/6 after the 1.0.1 republish. |
-| Responsive layouts | **PASS** | Live 390 px: 0 px overflow, 0 console/network errors; 1440 px live and local preview verified. |
-| Screenshots saved | **PASS** | Live header/TOC, desktop, mobile, section crops, WebKit, before captures. |
-| README reflects application | **PASS** | 8 TOC sections; current projects; working links; no placeholders. |
-| Verification report reproducible | **PASS** | Commands, environment, artifacts, and limitations recorded. |
-| No secrets committed | **PASS** | Validator secret scan found none. |
-| Remaining issues documented | **PASS** | Section 9. |
+| Gate                             | Result            | Evidence                                                                                       |
+| -------------------------------- | ----------------- | ---------------------------------------------------------------------------------------------- |
+| Dependencies install             | **PASS**          | `pip install -r requirements-dev.txt`; all pinned requirements satisfied.                      |
+| Application starts               | **PASS**          | No server. Live github.com profile returns the updated content; H1 and TOC verified.           |
+| Production build                 | **PASS**          | No bundler. PR #3 merged; the live page is the production artifact; GitHub Actions passed.     |
+| Type checking                    | **N/A**           | No typed application. Python tooling compiles.                                                 |
+| Linting                          | **PASS (custom)** | 10/10 structural checks; no linter was configured in the original repo.                        |
+| Existing automated tests         | **PASS**          | 18/18 unit tests.                                                                              |
+| Critical profile workflows       | **PASS**          | 8/8 TOC links scroll; links checked; mobile/desktop render.                                    |
+| Browser console                  | **PASS**          | Live Chromium: 0 errors/failures. Local WebKit: 0 errors/failures. Firefox unavailable.        |
+| API integrations                 | **PASS**          | npm/MCP metadata 6/6; published runtime 6/6 after the 1.0.1 republish.                         |
+| Responsive layouts               | **PASS**          | Live 390 px: 0 px overflow, 0 console/network errors; 1440 px live and local preview verified. |
+| Screenshots saved                | **PASS**          | Live header/TOC, desktop, mobile, section crops, WebKit, before captures.                      |
+| README reflects application      | **PASS**          | 8 TOC sections; current projects; working links; no placeholders.                              |
+| Verification report reproducible | **PASS**          | Commands, environment, artifacts, and limitations recorded.                                    |
+| No secrets committed             | **PASS**          | Validator secret scan found none.                                                              |
+| Remaining issues documented      | **PASS**          | Section 9.                                                                                     |
 
 **Final verdict: PASS.** The profile is published; the live page, links, accessibility, and
 responsive layout pass; and all six advertised MCP packages initialize from their published npm
@@ -769,4 +769,3 @@ the profile no longer carries the verification and command runbook.
 - The live profile was not re-verified for this change at the time of writing. Run
   `make live-check` after the merge.
 - Firefox remains untested; local browser evidence is Chromium-only.
-

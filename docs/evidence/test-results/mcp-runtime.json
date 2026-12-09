@@ -8,9 +8,7 @@
       "repo": "https://github.com/dbsectrainer/mcp-agent-trace-inspector",
       "npm": {
         "latest": "1.0.1",
-        "maintainers": [
-          "dbsectrainer"
-        ],
+        "maintainers": ["dbsectrainer"],
         "versions": 2
       },
       "mcp_registry": {
@@ -19,14 +17,9 @@
           "io.github.dbsectrainer/mcp-agent-trace-inspector"
         ],
         "match": true,
-        "versions": [
-          "1.0.0",
-          "1.0.1"
-        ],
+        "versions": ["1.0.0", "1.0.1"],
         "version": "1.0.1",
-        "packages": [
-          "mcp-agent-trace-inspector"
-        ]
+        "packages": ["mcp-agent-trace-inspector"]
       }
     },
     {
@@ -34,9 +27,7 @@
       "repo": "https://github.com/dbsectrainer/mcp-cost-tracker-router",
       "npm": {
         "latest": "1.0.1",
-        "maintainers": [
-          "dbsectrainer"
-        ],
+        "maintainers": ["dbsectrainer"],
         "versions": 2
       },
       "mcp_registry": {
@@ -45,14 +36,9 @@
           "io.github.dbsectrainer/mcp-cost-tracker-router"
         ],
         "match": true,
-        "versions": [
-          "1.0.0",
-          "1.0.1"
-        ],
+        "versions": ["1.0.0", "1.0.1"],
         "version": "1.0.1",
-        "packages": [
-          "mcp-cost-tracker-router"
-        ]
+        "packages": ["mcp-cost-tracker-router"]
       }
     },
     {
@@ -60,9 +46,7 @@
       "repo": "https://github.com/dbsectrainer/mcp-data-pipeline-connector",
       "npm": {
         "latest": "1.0.1",
-        "maintainers": [
-          "dbsectrainer"
-        ],
+        "maintainers": ["dbsectrainer"],
         "versions": 2
       },
       "mcp_registry": {
@@ -71,14 +55,9 @@
           "io.github.dbsectrainer/mcp-data-pipeline-connector"
         ],
         "match": true,
-        "versions": [
-          "1.0.0",
-          "1.0.1"
-        ],
+        "versions": ["1.0.0", "1.0.1"],
         "version": "1.0.1",
-        "packages": [
-          "mcp-data-pipeline-connector"
-        ]
+        "packages": ["mcp-data-pipeline-connector"]
       }
     },
     {
@@ -86,9 +65,7 @@
       "repo": "https://github.com/dbsectrainer/mcp-eval-runner",
       "npm": {
         "latest": "1.0.1",
-        "maintainers": [
-          "dbsectrainer"
-        ],
+        "maintainers": ["dbsectrainer"],
         "versions": 2
       },
       "mcp_registry": {
@@ -97,14 +74,9 @@
           "io.github.dbsectrainer/mcp-eval-runner"
         ],
         "match": true,
-        "versions": [
-          "1.0.0",
-          "1.0.1"
-        ],
+        "versions": ["1.0.0", "1.0.1"],
         "version": "1.0.1",
-        "packages": [
-          "mcp-eval-runner"
-        ]
+        "packages": ["mcp-eval-runner"]
       }
     },
     {
@@ -112,9 +84,7 @@
       "repo": "https://github.com/dbsectrainer/mcp-legal-doc-analyzer",
       "npm": {
         "latest": "1.0.1",
-        "maintainers": [
-          "dbsectrainer"
-        ],
+        "maintainers": ["dbsectrainer"],
         "versions": 2
       },
       "mcp_registry": {
@@ -123,14 +93,9 @@
           "io.github.dbsectrainer/mcp-legal-doc-analyzer"
         ],
         "match": true,
-        "versions": [
-          "1.0.0",
-          "1.0.1"
-        ],
+        "versions": ["1.0.0", "1.0.1"],
         "version": "1.0.1",
-        "packages": [
-          "mcp-legal-doc-analyzer"
-        ]
+        "packages": ["mcp-legal-doc-analyzer"]
       }
     },
     {
@@ -138,9 +103,7 @@
       "repo": "https://github.com/dbsectrainer/mcp-server-health-monitor",
       "npm": {
         "latest": "1.0.1",
-        "maintainers": [
-          "dbsectrainer"
-        ],
+        "maintainers": ["dbsectrainer"],
         "versions": 2
       },
       "mcp_registry": {
@@ -149,14 +112,9 @@
           "io.github.dbsectrainer/mcp-server-health-monitor"
         ],
         "match": true,
-        "versions": [
-          "1.0.0",
-          "1.0.1"
-        ],
+        "versions": ["1.0.0", "1.0.1"],
         "version": "1.0.1",
-        "packages": [
-          "mcp-server-health-monitor"
-        ]
+        "packages": ["mcp-server-health-monitor"]
       }
     }
   ],

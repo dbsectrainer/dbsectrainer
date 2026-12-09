@@ -1,0 +1,70 @@
+name: Refresh now-shipping block
+
+# Rebuilds the README "Now shipping" block weekly and proposes it as a pull
+# request. `main` requires pull requests, so this never pushes to `main`.
+# Writes use the PROFILE_REFRESH_TOKEN secret (fine-grained PAT scoped to this
+# repository: Contents + Pull requests read/write). A PAT is required because
+# pull requests opened with GITHUB_TOKEN do not trigger the required
+# "Profile checks" workflow.
+
+on:
+  schedule:
+    - cron: "0 13 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: refresh-now
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Rebuild now-shipping block
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python tools/update_now.py
+
+      - name: Validate README
+        run: python tools/verify_profile.py --quiet
+
+      - name: Open or update refresh pull request
+        env:
+          GH_TOKEN: ${{ secrets.PROFILE_REFRESH_TOKEN }}
+          BRANCH: chore/refresh-now
+        run: |
+          if git diff --quiet -- README.md; then
+            echo "No changes to the now-shipping block."
+            exit 0
+          fi
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::README changed but the PROFILE_REFRESH_TOKEN secret is not set; see MAINTAINING.md."
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$BRANCH"
+          git add README.md
+          git commit -m "chore(profile): refresh now-shipping block"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/$BRANCH"
+          if [ -z "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
+            gh pr create --base main --head "$BRANCH" \
+              --title "chore(profile): refresh now-shipping block" \
+              --body "Automated weekly refresh from npm and GitHub data via \`tools/update_now.py\`. Review the dates and links, then merge."
+          else
+            echo "Updated the existing refresh pull request."
+          fi

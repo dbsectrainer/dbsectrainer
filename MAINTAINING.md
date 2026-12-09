@@ -20,19 +20,19 @@ python3 -m playwright install chromium
 
 ## Commands
 
-| Command | What it does |
-| --- | --- |
-| `make check` | Unit tests plus the README structure, asset, secret, and now-block checks |
-| `make test` | Unit tests only |
-| `make validate` | README validation plus external links and MCP registry metadata |
-| `make links` | External link check only |
-| `make preview` | Render `README.md` through GitHub's Markdown API and build a local preview |
-| `make screenshots` | Capture light, dark, and mobile browser evidence with Playwright |
-| `make now` | Refresh the "Now shipping" block from npm and GitHub data |
-| `make now-dry` | Print the "Now shipping" diff without writing |
-| `make live-check` | Verify the published profile on github.com (after a merge) |
-| `make mcp-metadata`, `make mcp-runtime`, `make mcp-workaround` | Audit the six MCP packages |
-| `make clean` | Remove build artifacts and caches |
+| Command                                                        | What it does                                                               |
+| -------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `make check`                                                   | Unit tests plus the README structure, asset, secret, and now-block checks  |
+| `make test`                                                    | Unit tests only                                                            |
+| `make validate`                                                | README validation plus external links and MCP registry metadata            |
+| `make links`                                                   | External link check only                                                   |
+| `make preview`                                                 | Render `README.md` through GitHub's Markdown API and build a local preview |
+| `make screenshots`                                             | Capture light, dark, and mobile browser evidence with Playwright           |
+| `make now`                                                     | Refresh the "Now shipping" block from npm and GitHub data                  |
+| `make now-dry`                                                 | Print the "Now shipping" diff without writing                              |
+| `make live-check`                                              | Verify the published profile on github.com (after a merge)                 |
+| `make mcp-metadata`, `make mcp-runtime`, `make mcp-workaround` | Audit the six MCP packages                                                 |
+| `make clean`                                                   | Remove build artifacts and caches                                          |
 
 Validation report, screenshots, and residual risks:
 [docs/evidence/verification-report.md](docs/evidence/verification-report.md).

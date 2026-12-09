@@ -38,7 +38,8 @@ def capture(desktop_page, mobile_page, url: str) -> dict:
         """() => {
             const article = document.querySelector('article.markdown-body');
             return {
-                has_selected_work: article.innerText.includes('Selected Work'),
+                has_flagship_work: article.innerText.includes('Flagship work'),
+                has_now: article.innerText.includes('Now shipping'),
                 has_aegis: article.innerText.includes('AEGIS'),
                 h1: article.querySelector('h1')?.innerText || null
             };
@@ -107,11 +108,22 @@ def capture(desktop_page, mobile_page, url: str) -> dict:
     desktop_page.evaluate("() => window.scrollTo(0, 0)")
     desktop_page.wait_for_timeout(700)
     desktop_page.screenshot(path=SCREENSHOT_DIR / "live-profile-header-desktop.png")
-    desktop_page.locator(
-        'article.markdown-body a[href="#user-content-selected-work"]'
-    ).first.click()
+    if out["toc"]:
+        desktop_page.locator(
+            f'article.markdown-body a[href="{out["toc"][0]["href"]}"]'
+        ).first.click()
+        out["section_screenshot"] = "live-profile-toc-desktop.png"
+    else:
+        desktop_page.evaluate(
+            """() => {
+                const heading = Array.from(document.querySelectorAll('article.markdown-body h2'))
+                    .find((node) => node.textContent.includes('Flagship work'));
+                if (heading) heading.scrollIntoView({ block: 'start' });
+            }"""
+        )
+        out["section_screenshot"] = "live-profile-flagship-desktop.png"
     desktop_page.wait_for_timeout(700)
-    desktop_page.screenshot(path=SCREENSHOT_DIR / "live-profile-toc-desktop.png")
+    desktop_page.screenshot(path=SCREENSHOT_DIR / out["section_screenshot"])
 
     mobile_page.goto(url, wait_until="domcontentloaded", timeout=60000)
     mobile_page.wait_for_selector("article.markdown-body", timeout=60000)
@@ -240,11 +252,11 @@ def main() -> int:
             result["desktop_errors"] = desktop_errors
             result["mobile_errors"] = mobile_errors
             result["pass"] = (
-                result["content"]["has_selected_work"]
+                result["content"]["has_flagship_work"]
+                and result["content"]["has_now"]
                 and result["content"]["has_aegis"]
                 and result["h1_visible"]
                 and not result["broken_images"]
-                and len(result["toc"]) == 8
                 and all(click["visible"] for click in result["toc_clicks"])
                 and not desktop_errors["console"]
                 and not desktop_errors["failed"]
@@ -260,7 +272,7 @@ def main() -> int:
             result["screenshots"] = [
                 "docs/evidence/screenshots/live/live-profile-header-desktop.png",
                 "docs/evidence/screenshots/live/live-profile-header-mobile.png",
-                "docs/evidence/screenshots/live/live-profile-toc-desktop.png",
+                f"docs/evidence/screenshots/live/{result.get('section_screenshot', 'live-profile-flagship-desktop.png')}",
             ]
             desktop_context.close()
             mobile_context.close()

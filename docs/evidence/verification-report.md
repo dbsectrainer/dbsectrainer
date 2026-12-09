@@ -719,3 +719,54 @@ No external repository or production service was modified. The profile README in
 was published through PR #3. The recorded MCP probe runs used temporary npm caches and databases
 under `/tmp`. No npm package was published. No GitHub profile setting was changed. No other live
 data was altered.
+---
+
+## 10. 2026-12 refresh — editorial profile, living block, maintainer split
+
+**Change.** `README.md` was rewritten as an editorial profile for 2027: a real H1 and
+positioning line, a theme-aware SVG banner, a generated "Now shipping" block, three
+outcome-first flagship projects with the rest collapsed under "More projects", the
+six-server MCP list, a merged-only open-source note, a plain stack list, and a footer
+that keeps the verification report. Maintainer instructions moved to `MAINTAINING.md`;
+the profile no longer carries the verification and command runbook.
+
+**Verification (2026-12-09, UTC).**
+
+- `python3 -m unittest discover -s tests -v` — **41 tests pass**, including new coverage
+  for TOC-optional validation, `<source srcset>` parsing and asset checking, the
+  now-block markers, and the npm/GitHub refresh renderer.
+- `python3 tools/verify_profile.py --check-links --check-mcp` — **11/11 checks pass**.
+  31 external URLs checked (10 bot-blocked hosts allowed by policy); 6 MCP packages
+  found on npm and in the official MCP registry.
+- `make preview` — GitHub Markdown API HTTP 200; 8,932 bytes rendered; no unresolved
+  anchors.
+- `make now` — 15 candidate items in the 365-day window; the top 5 are written with
+  absolute dates. With `GITHUB_TOKEN` set, `make now` and `make now-dry` both report
+  the block is current and write nothing. The tool makes one GitHub repositories
+  request plus six npm requests per run; unauthenticated GitHub API is limited to 60
+  requests per hour.
+- `make screenshots` — desktop and mobile, light and dark, including the mobile banner
+  variants. Axe-core 4.10.3 reports **0 violations (0 serious/critical)**; no broken
+  images, console errors, failed requests, or horizontal overflow.
+
+**Corrections.**
+
+- Removed the `dbsectrainer/label-check` link: `https://github.com/dbsectrainer/label-check`
+  returns HTTP 404 while its Vercel demo returns HTTP 200. The demo was removed from the
+  profile until the repository is public again.
+- Dropped the three closed, unmerged upstream PRs from the profile; the merged Microsoft
+  PR remains. The audit's contribution-status corrections are unchanged.
+
+**Residual risks.**
+
+- The banner uses repository-root-relative paths (`/assets/banner-*.svg`). GitHub's
+  Markdown API returns them unchanged and the local preview resolves them, but the
+  live profile page's resolution must be confirmed after merge; `make live-check`
+  fails on broken images. Fallback: absolute `raw.githubusercontent.com` URLs.
+- Automated refresh is intentionally not scheduled. `main` is protected by an active
+  ruleset that requires pull requests, so a `GITHUB_TOKEN` commit would be rejected.
+  Run `make now` and open a PR; see `MAINTAINING.md` for the automation options.
+- The live profile was not re-verified for this change at the time of writing. Run
+  `make live-check` after the merge.
+- Firefox remains untested; local browser evidence is Chromium-only.
+

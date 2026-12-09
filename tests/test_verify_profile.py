@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import sys
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parents[1] / "tools"
@@ -93,6 +94,65 @@ class ParserTests(unittest.TestCase):
         self.assertEqual(urls, ["https://example.test/a", "https://example.test/i.png"])
 
 
+NO_TOC = """# Profile
+
+Short positioning line.
+
+## Work
+
+Text.
+
+## Contact
+
+Text.
+"""
+
+
+class OptionalTocTests(unittest.TestCase):
+    def test_no_toc_anchor_check_passes(self) -> None:
+        check = vp.check_anchor_targets(vp.parse_readme(NO_TOC))
+        self.assertTrue(check.ok, check.detail)
+
+    def test_no_toc_heading_structure_passes(self) -> None:
+        check = vp.check_heading_structure(vp.parse_readme(NO_TOC), NO_TOC)
+        self.assertTrue(check.ok, check.detail)
+
+    def test_source_srcset_is_parsed(self) -> None:
+        text = (
+            "<picture>\n"
+            '<source media="(prefers-color-scheme: dark)" srcset="/assets/banner-dark.svg">\n'
+            '<img src="/assets/banner-light.svg" alt="Banner">\n'
+            "</picture>\n"
+        )
+        parsed = vp.parse_readme(text)
+        self.assertEqual(len(parsed["sources"]), 1)
+        self.assertEqual(parsed["sources"][0]["srcset"], "/assets/banner-dark.svg")
+        self.assertEqual(vp.srcset_urls("/a.svg 1x, /b.svg 2x"), ["/a.svg", "/b.svg"])
+
+    def test_now_block_present(self) -> None:
+        today = datetime.now(timezone.utc).date().isoformat()
+        text = f"{vp.NOW_START}\n- **{today}** — item\n{vp.NOW_END}\n"
+        check = vp.check_now_block(text)
+        self.assertTrue(check.ok, check.detail)
+
+    def test_now_block_empty_state_is_allowed(self) -> None:
+        text = f"{vp.NOW_START}\n_No public releases or project updates in the last 365 days._\n{vp.NOW_END}\n"
+        self.assertTrue(vp.check_now_block(text).ok)
+
+    def test_now_block_missing_marker_fails(self) -> None:
+        check = vp.check_now_block("# Profile\n")
+        self.assertFalse(check.ok)
+        self.assertIn("NOW:START", check.detail)
+
+    def test_now_block_duplicate_marker_fails(self) -> None:
+        text = f"{vp.NOW_START}\na\n{vp.NOW_END}\n{vp.NOW_START}\n{vp.NOW_END}\n"
+        self.assertFalse(vp.check_now_block(text).ok)
+
+    def test_now_block_empty_fails(self) -> None:
+        text = f"{vp.NOW_START}\n{vp.NOW_END}\n"
+        self.assertFalse(vp.check_now_block(text).ok)
+
+
 class RealReadmeTests(unittest.TestCase):
     def setUp(self) -> None:
         self.text = vp.README.read_text(encoding="utf-8")
@@ -115,6 +175,10 @@ class RealReadmeTests(unittest.TestCase):
 
     def test_archived_svgs_are_safe(self) -> None:
         check = vp.check_svgs()
+        self.assertTrue(check.ok, check.detail)
+
+    def test_now_block(self) -> None:
+        check = vp.check_now_block(self.text)
         self.assertTrue(check.ok, check.detail)
 
 

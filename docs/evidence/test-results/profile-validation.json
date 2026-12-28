@@ -295,19 +295,14 @@
       "repo": "https://github.com/dbsectrainer/mcp-agent-trace-inspector",
       "npm": {
         "latest": "1.0.1",
-        "maintainers": [
-          "dbsectrainer"
-        ]
+        "maintainers": ["dbsectrainer"]
       },
       "mcp_registry": {
         "names": [
           "io.github.dbsectrainer/mcp-agent-trace-inspector",
           "io.github.dbsectrainer/mcp-agent-trace-inspector"
         ],
-        "versions": [
-          "1.0.0",
-          "1.0.1"
-        ]
+        "versions": ["1.0.0", "1.0.1"]
       }
     },
     {
@@ -315,19 +310,14 @@
       "repo": "https://github.com/dbsectrainer/mcp-cost-tracker-router",
       "npm": {
         "latest": "1.0.1",
-        "maintainers": [
-          "dbsectrainer"
-        ]
+        "maintainers": ["dbsectrainer"]
       },
       "mcp_registry": {
         "names": [
           "io.github.dbsectrainer/mcp-cost-tracker-router",
           "io.github.dbsectrainer/mcp-cost-tracker-router"
         ],
-        "versions": [
-          "1.0.0",
-          "1.0.1"
-        ]
+        "versions": ["1.0.0", "1.0.1"]
       }
     },
     {
@@ -335,19 +325,14 @@
       "repo": "https://github.com/dbsectrainer/mcp-data-pipeline-connector",
       "npm": {
         "latest": "1.0.1",
-        "maintainers": [
-          "dbsectrainer"
-        ]
+        "maintainers": ["dbsectrainer"]
       },
       "mcp_registry": {
         "names": [
           "io.github.dbsectrainer/mcp-data-pipeline-connector",
           "io.github.dbsectrainer/mcp-data-pipeline-connector"
         ],
-        "versions": [
-          "1.0.0",
-          "1.0.1"
-        ]
+        "versions": ["1.0.0", "1.0.1"]
       }
     },
     {
@@ -355,19 +340,14 @@
       "repo": "https://github.com/dbsectrainer/mcp-eval-runner",
       "npm": {
         "latest": "1.0.1",
-        "maintainers": [
-          "dbsectrainer"
-        ]
+        "maintainers": ["dbsectrainer"]
       },
       "mcp_registry": {
         "names": [
           "io.github.dbsectrainer/mcp-eval-runner",
           "io.github.dbsectrainer/mcp-eval-runner"
         ],
-        "versions": [
-          "1.0.0",
-          "1.0.1"
-        ]
+        "versions": ["1.0.0", "1.0.1"]
       }
     },
     {
@@ -375,19 +355,14 @@
       "repo": "https://github.com/dbsectrainer/mcp-legal-doc-analyzer",
       "npm": {
         "latest": "1.0.1",
-        "maintainers": [
-          "dbsectrainer"
-        ]
+        "maintainers": ["dbsectrainer"]
       },
       "mcp_registry": {
         "names": [
           "io.github.dbsectrainer/mcp-legal-doc-analyzer",
           "io.github.dbsectrainer/mcp-legal-doc-analyzer"
         ],
-        "versions": [
-          "1.0.0",
-          "1.0.1"
-        ]
+        "versions": ["1.0.0", "1.0.1"]
       }
     },
     {
@@ -395,19 +370,14 @@
       "repo": "https://github.com/dbsectrainer/mcp-server-health-monitor",
       "npm": {
         "latest": "1.0.1",
-        "maintainers": [
-          "dbsectrainer"
-        ]
+        "maintainers": ["dbsectrainer"]
       },
       "mcp_registry": {
         "names": [
           "io.github.dbsectrainer/mcp-server-health-monitor",
           "io.github.dbsectrainer/mcp-server-health-monitor"
         ],
-        "versions": [
-          "1.0.0",
-          "1.0.1"
-        ]
+        "versions": ["1.0.0", "1.0.1"]
       }
     }
   ],
